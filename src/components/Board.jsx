@@ -31,6 +31,7 @@ export function ActiveCard({ w, k, board, members, edit }) {
   const form = formOf(m, b, true);
   const ability = abil(form, m);
   const otherForms = forms(m);
+  const canMega = otherForms.some((p) => p.stone);
   const key = `b${w}${k}`;
   const change = (fn, tag) => edit((d) => fn(d.B[w][k], d), { undo: tag ? `${key}${tag}` : true });
   return (
@@ -101,7 +102,7 @@ export function ActiveCard({ w, k, board, members, edit }) {
           <select
             id={`${key}f`}
             aria-label="Form"
-            value={b.form}
+            value={b.form || (canMega ? form.id : '')}
             onChange={(e) =>
               change((y, d) => {
                 y.form = e.target.value;
@@ -109,7 +110,7 @@ export function ActiveCard({ w, k, board, members, edit }) {
               })
             }
           >
-            <option value="">Usual battle form</option>
+            {!canMega && <option value="">Usual battle form</option>}
             {[P[m.p], ...otherForms].map((p) => (
               <option key={p.id} value={p.id}>
                 {p.name}
@@ -163,10 +164,10 @@ const SIDE = [
   ['sr', 'Stealth Rock'],
 ];
 
-/** Switches for everything on the field. Timed effects start with their usual number of turns. */
-export function FieldSettings({ board, format, edit }) {
+/** Switches for everything on the field. Timed effects start with their usual number of turns, shown if `timed`. */
+export function FieldSettings({ board, format, edit, timed = true, names = ['Your side', 'Their side'] }) {
   const change = (fn) => edit((d) => fn(d.B), { undo: true });
-  const label = (name, left) => (left > 1 ? `${name}, ${left} turns` : name);
+  const label = (name, left) => (timed && left > 1 ? `${name}, ${left} turns` : name);
   const side = (key, title) => (
     <fieldset>
       <legend>{title}</legend>
@@ -245,7 +246,7 @@ export function FieldSettings({ board, format, edit }) {
         />
         <Toggle
           id="fcrit"
-          label="Show critical hits"
+          label="Critical hits"
           on={board.crit}
           set={(v) =>
             change((B) => {
@@ -254,8 +255,8 @@ export function FieldSettings({ board, format, edit }) {
           }
         />
       </fieldset>
-      {side('sm', 'Your side')}
-      {side('sf', 'Their side')}
+      {side('sm', names[0])}
+      {side('sf', names[1])}
     </div>
   );
 }

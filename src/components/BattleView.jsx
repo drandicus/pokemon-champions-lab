@@ -1,6 +1,8 @@
 import { useDeferredValue } from 'react';
 import { newBoard } from '../lib/battle.js';
-import { emptySlots } from '../lib/store.js';
+import { fresh } from '../lib/pokemon.js';
+import { P } from '../lib/season.js';
+import { emptySlots, markEdited } from '../lib/store.js';
 import TeamStrip from './TeamStrip.jsx';
 import MemberEditor from './MemberEditor.jsx';
 import QuickAdd from './QuickAdd.jsx';
@@ -36,6 +38,22 @@ export default function BattleView({ lab, openSlot, pick, openImport }) {
     );
     setTimeout(() => document.getElementById('quick')?.focus());
   };
+  const addFoes = (ids) =>
+    edit(
+      (d) => {
+        if (d.foeSample) {
+          d.foe = emptySlots();
+          d.B = newBoard();
+          d.fslot = -1;
+        }
+        for (const p of ids) {
+          const free = d.foe.indexOf(null);
+          if (free >= 0 && !d.foe.some((m) => m && P[m.p].n === P[p].n)) d.foe[free] = fresh(p, team.f);
+        }
+        markEdited(d, 'foe');
+      },
+      { undo: true },
+    );
   return (
     <>
       <div className="side foe">
@@ -54,7 +72,11 @@ export default function BattleView({ lab, openSlot, pick, openImport }) {
               Clear
             </button>
           </div>
-          <QuickAdd foes={state.foe} sample={state.foeSample} format={team.f} edit={edit} />
+          <QuickAdd
+            foes={state.foeSample ? [] : state.foe}
+            onAdd={addFoes}
+            full="All six are in. Tap one to change its set, or start the battle below."
+          />
           <TeamStrip
             members={state.foe}
             selected={state.fslot}

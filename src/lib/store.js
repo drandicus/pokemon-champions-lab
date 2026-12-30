@@ -1,9 +1,10 @@
-// App state: teams, the opponent and the battlefield. Saved in this browser's local storage.
+// App state: teams, the opponent, the battlefield and the calculator. Saved in this browser's local storage.
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { produce } from 'immer';
 import { range, uid } from './util.js';
 import { fix, fresh, fromSet, setsFor } from './pokemon.js';
 import { fixBoard, newBoard, switchIn } from './battle.js';
+import { inPlay, loadCalc, newCalc, settle } from './calculator.js';
 
 const KEY = 'champions-team-lab-1';
 export const emptySlots = () => [null, null, null, null, null, null];
@@ -35,6 +36,7 @@ function sampleState() {
     ),
     foeSample: 1,
     B: newBoard(),
+    calc: newCalc(team.m[0], fresh('incineroar', 'D')),
   };
   for (const k of [0, 1]) {
     switchIn(s.B, team.m, 'me', k);
@@ -64,8 +66,11 @@ function load() {
       foe: range(6).map((i) => fix(o.foe?.[i])),
       foeSample: o.foeSample ? 1 : 0,
       B: { ...newBoard(), ...o.B },
+      calc: loadCalc(o.calc),
     };
-    fixBoard(s.B, teams.find((t) => t.id === s.cur).m, s.foe);
+    const now = teams.find((t) => t.id === s.cur);
+    s.calc ||= newCalc(now.m.find(Boolean), s.foe.find(Boolean), now.f);
+    fixBoard(s.B, now.m, s.foe);
     return s;
   } catch {
     return sampleState();
@@ -83,17 +88,19 @@ export function useLab() {
 
   const edit = useCallback((fn, { undo } = {}) => {
     set((h) => {
+      const calcBefore = inPlay(h.now.calc);
       const next = produce(h.now, (d) => {
         fn(d, currentTeam(d));
+        settle(d.calc, calcBefore);
         fixBoard(d.B, currentTeam(d).m, d.foe);
       });
       if (next === h.now) return h;
       if (!undo) return { now: next, past: h.past, tag: '' };
       if (typeof undo === 'string' && undo === h.tag) return { ...h, now: next };
-      const { teams, cur, slot, foe, fslot, foeSample, B } = h.now;
+      const { teams, cur, slot, foe, fslot, foeSample, B, calc } = h.now;
       return {
         now: next,
-        past: [...h.past.slice(-59), { teams, cur, slot, foe, fslot, foeSample, B }],
+        past: [...h.past.slice(-59), { teams, cur, slot, foe, fslot, foeSample, B, calc }],
         tag: undo,
       };
     });
@@ -130,3 +137,6 @@ export const markEdited = (d, w) => {
   if (w === 'foe') d.foeSample = 0;
   else delete currentTeam(d).sample;
 };
+
+// During development, a change to this file can change what the saved state holds, so start fresh from it.
+if (import.meta.hot) import.meta.hot.accept(() => location.reload());

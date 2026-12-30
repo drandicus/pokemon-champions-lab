@@ -21,7 +21,18 @@ const HpBar = ({ hp, w }) => (
 );
 
 /** One place on the field. Tapping it records that this Pokémon moved. */
-export default function FieldSpot({ x, w, selected, mode, moved, onMove, onSwitch, onFix, onMega }) {
+export default function FieldSpot({
+  x,
+  w,
+  selected,
+  mode,
+  moved,
+  onMove,
+  onSwitch,
+  onFix,
+  onMega,
+  onUndoMega,
+}) {
   if (!x)
     return (
       <div className={`spot ${w}`}>
@@ -86,6 +97,11 @@ export default function FieldSpot({ x, w, selected, mode, moved, onMove, onSwitc
               {p.name.slice(P[m.p].name.length + 1).replace('-', ' ')}
             </button>
           ))}
+        {form.stone && (
+          <button type="button" onClick={onUndoMega}>
+            Undo Mega
+          </button>
+        )}
       </div>
     </div>
   );

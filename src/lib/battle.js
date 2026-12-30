@@ -287,12 +287,11 @@ function arrive(B, lists, w, k, f) {
   return false;
 }
 /** Anything with a Mega form starts in its normal one, whatever it may be holding. */
-const startForm = (m) => (Object.values(P).some((p) => p.of === m.p && p.stone) ? { form: m.p } : {});
+export const startForm = (m) => (Object.values(P).some((p) => p.of === m.p && p.stone) ? { form: m.p } : {});
 
-/** Starts turn 1 with the leads chosen in the preview. lists = { me, foe }. */
-export function beginBattle(B, lists, f) {
-  const leads = { me: B.me.map((b) => b.s), foe: B.foe.map((b) => b.s) };
-  Object.assign(B, newBoard(), { step: 'fight' });
+/** Starts turn 1. lists = { me, foe }; leads are the slots that start, by default the ones picked in the preview. */
+export function beginBattle(B, lists, f, leads = { me: B.me.map((b) => b.s), foe: B.foe.map((b) => b.s) }) {
+  Object.assign(B, newBoard(), { step: 'fight', leads: copy(leads) });
   const order = [];
   for (const w of ['me', 'foe']) {
     for (const k of [0, 1]) {
@@ -323,10 +322,61 @@ export function switchTo(B, lists, w, k, slot, f) {
   });
 }
 
-export function megaEvolve(B, lists, w, k, form, f) {
+/** Mega Evolves an active Pokémon. An opponent's stone becomes its known item. */
+export function megaEvolve(B, lists, w, k, form, stone, f) {
+  const { s } = B[w][k];
+  const m = lists[w][s];
+  const entry = {
+    id: newId(B),
+    turn: B.turn,
+    kind: 'mega',
+    w,
+    s,
+    p: P[form].of,
+    form,
+    stone,
+    before: { ...moment(B), wt: B.wt, tt: B.tt },
+    item: m.i,
+    known: !!B.seen[s]?.item,
+  };
+  if (w === 'foe') {
+    m.i = stone;
+    (B.seen[s] ||= { mv: [], item: false }).item = true;
+  }
   B[w][k].form = form;
   arrive(B, lists, w, k, f);
-  B.log.push({ id: newId(B), turn: B.turn, kind: 'mega', w, s: B[w][k].s, p: P[form].of, form });
+  B.log.push(entry);
+}
+
+/** Takes back a Mega Evolution, and what its ability did to the field. */
+export function undoMega(B, lists, w, k) {
+  const spot = B[w][k];
+  const m = lists[w][spot.s];
+  const megaAbility = P[spot.form]?.a[0];
+  spot.form = m.p;
+  const at = B.log.findLastIndex((e) => e.kind === 'mega' && e.w === w && e.s === spot.s);
+  if (at < 0) return;
+  const e = B.log[at];
+  const later = B.log.slice(at + 1);
+  if (w === 'foe' && m.i === e.stone) {
+    m.i = e.item;
+    if (B.seen[spot.s]) B.seen[spot.s].item = e.known;
+  }
+  if (e.before) {
+    // Weather and terrain go back only if they are still the ones the Mega set.
+    if (WE[megaAbility] && B.w === WE[megaAbility]) [B.w, B.wt] = [e.before.w, e.before.wt];
+    if (TE[megaAbility] && B.t === TE[megaAbility]) [B.t, B.tt] = [e.before.t, e.before.tt];
+    // Stat changes, such as from Intimidate, go back if nothing has happened since.
+    if (!later.length) {
+      for (const side of ['me', 'foe']) {
+        for (const i of [0, 1])
+          if (B[side][i].s === e.before[side][i].s) B[side][i].b = [...e.before[side][i].b];
+      }
+    }
+  }
+  // Anything recorded since then happened in the normal form, so the estimates should know.
+  for (const x of later) for (const b of x.before?.[w] || []) if (b.s === spot.s) b.form = m.p;
+  B.log.splice(at, 1);
 }
 
 /**

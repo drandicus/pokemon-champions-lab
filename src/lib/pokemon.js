@@ -103,8 +103,8 @@ export function mk(m, b, def) {
   pc.set(key, c);
   return c;
 }
-/** single: a spread move with only one target left, which hits at full power. */
-export function hit(am, ab, dm, db_, mv, fo, crit, single) {
+/** single: a spread move with only one target left, which hits at full power. hits: for multi-hit moves. */
+export function hit(am, ab, dm, db_, mv, fo, crit, single, hits) {
   const m = M[mv];
   if (!m || m.c === '-') return null;
   try {
@@ -115,6 +115,7 @@ export function hit(am, ab, dm, db_, mv, fo, crit, single) {
       item: a.item,
       species: a.name,
       isCrit: !!crit,
+      hits: hits || undefined,
       ...(single && { overrides: { target: 'normal' } }),
     });
     const r = calc.calculate(gen, a, d, x, new calc.Field(fo)),

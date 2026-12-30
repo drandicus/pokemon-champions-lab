@@ -1,28 +1,32 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useLab, listOf, markEdited } from './lib/store.js';
 import { seasonOver } from './lib/battle.js';
+import { asLab } from './lib/calculator.js';
 import { fresh } from './lib/pokemon.js';
 import { META } from './lib/season.js';
 import TeamView from './components/TeamView.jsx';
 import BattleView from './components/BattleView.jsx';
+import CalcView from './components/CalcView.jsx';
 import DexView from './components/DexView.jsx';
 import PickerDialog from './components/PickerDialog.jsx';
 import ImportDialog from './components/ImportDialog.jsx';
 
-const VIEWS = { team: 'Team', battle: 'Battle', dex: 'Dex' };
-const readView = () => (VIEWS[location.hash.slice(1)] ? location.hash.slice(1) : 'team');
+const VIEWS = { team: 'Team', battle: 'Battle', calc: 'Calc', dex: 'Dex' };
+const readHash = () => location.hash.slice(1);
 
+/** The open tab, from the address: #battle, #calc and so on. */
 function useView() {
-  const [view, setView] = useState(readView);
+  const [hash, setHash] = useState(readHash);
   useEffect(() => {
     const go = () => {
-      setView(readView());
+      setHash(readHash());
       scrollTo(0, 0);
     };
     addEventListener('hashchange', go);
     return () => removeEventListener('hashchange', go);
   }, []);
-  return view;
+  // Checked on every draw, so a tab added while the page is open works straight away.
+  return VIEWS[hash] ? hash : 'team';
 }
 
 const day = (s, o) =>
@@ -31,8 +35,8 @@ const day = (s, o) =>
 export default function App() {
   const lab = useLab();
   const view = useView();
-  const [picking, setPicking] = useState(null); // { type: 'pokemon' | 'item' | 'move', w, n, k }
-  const [importing, setImporting] = useState(null); // 'me' | 'foe'
+  const [picking, setPicking] = useState(null); // { type: 'pokemon' | 'item' | 'move', w, n, k, calc }
+  const [importing, setImporting] = useState(null); // 'me' | 'foe' | 'calc'
   const { state, team, edit } = lab;
 
   const openSlot = useCallback(
@@ -62,12 +66,14 @@ export default function App() {
 
   const choose = (value) => {
     const { type, w, n, k } = picking;
+    const inCalc = picking.calc;
     edit(
       (d, t) => {
-        const l = listOf(d, w);
-        if (type === 'pokemon') l[n] = fresh(value, t.f);
+        const l = listOf(inCalc ? asLab(d) : d, w);
+        if (type === 'pokemon') l[n] = fresh(value, inCalc ? d.calc.f : t.f);
         else if (type === 'item') l[n].i = value;
         else l[n].mv[k] = value;
+        if (inCalc) return;
         if (w === 'foe') d.fslot = n;
         else d.slot = n;
         markEdited(d, w);
@@ -109,6 +115,13 @@ export default function App() {
             openImport={() => setImporting('foe')}
           />
         )}
+        {view === 'calc' && (
+          <CalcView
+            lab={lab}
+            pick={(x) => setPicking({ ...x, calc: true })}
+            openImport={() => setImporting('calc')}
+          />
+        )}
         {view === 'dex' && <DexView onAdd={addFromDex} />}
       </main>
       <footer style={{ background: 'var(--soft)' }}>
@@ -127,8 +140,8 @@ export default function App() {
         <PickerDialog
           key={JSON.stringify(picking)}
           target={picking}
-          members={listOf(state, picking.w)}
-          format={team.f}
+          members={listOf(picking.calc ? asLab(state) : state, picking.w)}
+          format={picking.calc ? state.calc.f : team.f}
           onChoose={choose}
           onClose={() => setPicking(null)}
         />

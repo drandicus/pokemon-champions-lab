@@ -29,7 +29,7 @@ Another port: `PORT=3000 npm run dev` (PowerShell: `$env:PORT=3000; npm run dev`
 
 | Path | What it holds |
 |---|---|
-| `src/App.jsx` | Page frame, the three views, the pickers |
+| `src/App.jsx` | Page frame, the four views, the pickers |
 | `src/components` | One file per part of the page |
 | `src/styles.css` | All styles. Theme colors are the `--` variables in `:root` at the top |
 | `src/lib/store.js` | State, saving and undo |
@@ -38,6 +38,8 @@ Another port: `PORT=3000 npm run dev` (PowerShell: `$env:PORT=3000; npm run dev`
 | `src/lib/suggest.js` | Scoring for suggested teammates |
 | `src/lib/battle.js` | Who to bring, field effects, recording moves, switches and turns |
 | `src/lib/infer.js` | Works out an opponent's likely stats, item and Speed from recorded results |
+| `src/lib/calculator.js` | The Calc tab's two Pokémon, field and results |
+| `src/lib/bulk.js` | Works back from damage dealt to the target's possible Stat Points |
 | `src/lib/search.js` | Finding Pokémon by a few letters, with typos allowed |
 | `src/lib/showdown.js` | Import and export text |
 | `src/lib/typeStyle.js` | Type colors (`TC`) and symbols (`IC`, 24x24 SVG) |

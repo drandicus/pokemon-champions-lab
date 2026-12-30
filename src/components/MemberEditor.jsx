@@ -96,8 +96,8 @@ function StatRow({ w, i, member, base, final, mega, onPoints }) {
   );
 }
 
-/** Edits one Pokémon. w is 'me' or 'foe'; n is the slot. */
-export default function MemberEditor({ w, n, member: m, format, edit, pick }) {
+/** Edits one Pokémon. w is 'me' or 'foe'; n is the slot. fixed: the slot can be changed but not emptied. */
+export default function MemberEditor({ w, n, member: m, format, edit, pick, fixed }) {
   if (!m) {
     if (w === 'foe')
       return (
@@ -172,16 +172,18 @@ export default function MemberEditor({ w, n, member: m, format, edit, pick }) {
           <button type="button" onClick={() => pick({ type: 'pokemon', w, n })}>
             Change
           </button>
-          <button
-            type="button"
-            onClick={() =>
-              change((_, l) => {
-                l[n] = null;
-              })
-            }
-          >
-            Remove
-          </button>
+          {!fixed && (
+            <button
+              type="button"
+              onClick={() =>
+                change((_, l) => {
+                  l[n] = null;
+                })
+              }
+            >
+              Remove
+            </button>
+          )}
         </div>
       </div>
 

@@ -1,17 +1,20 @@
 import { useState } from 'react';
 import { newBoard } from '../lib/battle.js';
+import { setFoes } from '../lib/calculator.js';
 import { emptySlots, markEdited } from '../lib/store.js';
 import { fromText, toText } from '../lib/showdown.js';
 import Dialog from './Dialog.jsx';
 
 export default function ImportDialog({ who, lab, onClose }) {
   const { team, edit } = lab;
-  const foe = who === 'foe';
+  // 'me' your team, 'foe' the opponent in Battle, 'calc' their team in Calc.
+  const calc = who === 'calc';
+  const foe = who === 'foe' || calc;
   const [text, setText] = useState(foe ? '' : toText(team.m));
   const [message, setMessage] = useState('');
 
   const load = () => {
-    const { members, unknown } = fromText(text, team.f);
+    const { members, unknown } = fromText(text, calc ? lab.state.calc.f : team.f);
     if (!members.length) {
       setMessage('No Pokémon from this season were found in that text.');
       return;
@@ -19,6 +22,10 @@ export default function ImportDialog({ who, lab, onClose }) {
     const slots = emptySlots().map((_, i) => members[i] || null);
     edit(
       (d, t) => {
+        if (calc) {
+          setFoes(d.calc, slots);
+          return;
+        }
         if (foe) {
           d.foe = slots;
           d.fslot = -1;

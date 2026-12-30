@@ -9,8 +9,8 @@ import { abil, formOf, hit, setsFor, speed, stats } from './pokemon.js';
 import { dm } from './synergy.js';
 import { fieldFor, lonelySpread } from './battle.js';
 
-const HITS_DEF = ['psyshock', 'psystrike', 'secretsword'];
-const NATURE_FOR = {
+export const HITS_DEF = ['psyshock', 'psystrike', 'secretsword'];
+export const NATURE_FOR = {
   1: ['Lonely', 'Serious', 'Adamant'],
   2: ['Hasty', 'Serious', 'Bold'],
   3: ['Mild', 'Serious', 'Modest'],
@@ -20,7 +20,7 @@ const NATURE_FOR = {
 // Natures that lower the stat being tested; the raised stat does not matter for a single-stat test.
 NATURE_FOR[1][0] = 'Bold';
 NATURE_FOR[3][0] = 'Adamant';
-const natureClass = (nature, i) => {
+export const natureClass = (nature, i) => {
   const n = NAT[nature];
   return n.up === n.dn ? 1 : n.up === i ? 2 : n.dn === i ? 0 : 1;
 };
@@ -117,7 +117,7 @@ function itemPool(foe, known, main) {
 
 // ---------- the evidence ----------
 /** Every possible damage number for one hit, lowest first. Multi-hit moves are added up. */
-function rollsOf(h) {
+export function rollsOf(h) {
   const d = h.r.damage;
   if (typeof d === 'number') return { rolls: [d] };
   if (typeof d[0] === 'number') return { rolls: d };
@@ -221,6 +221,7 @@ function buildTests(slot, foe, mine, log, facts, f) {
                   field,
                   e.crit,
                   single,
+                  e.count,
                 );
                 return r ? rollsOf(r) : { rolls: [0] };
               }),
@@ -265,6 +266,7 @@ function buildTests(slot, foe, mine, log, facts, f) {
                   field,
                   e.crit,
                   single,
+                  e.count,
                 );
                 return r ? chance(rollsOf(r), lost, h.lost != null ? 0.5 : max / 100, fainted) : 0;
               }),

@@ -1,6 +1,16 @@
 import { useDeferredValue, useMemo, useState } from 'react';
 import { range } from '../lib/util.js';
-import { active, activeCount, effects, endTurn, megaEvolve, newBoard, switchTo } from '../lib/battle.js';
+import {
+  active,
+  activeCount,
+  beginBattle,
+  effects,
+  endTurn,
+  megaEvolve,
+  newBoard,
+  switchTo,
+  undoMega,
+} from '../lib/battle.js';
 import { currentTeam } from '../lib/store.js';
 import { readFoes } from '../lib/infer.js';
 import ActionPanel from './ActionPanel.jsx';
@@ -42,6 +52,12 @@ export default function Fight({ lab, pick }) {
     setActor(null);
     setMode('move');
   };
+  // Back to turn 1 with the same leads. Undo brings the battle back.
+  const reset = () => {
+    act((bd, l) => beginBattle(bd, l, f, bd.leads));
+    done();
+    scrollTo(0, 0);
+  };
   const moved = (w, k) =>
     B.log.some((e) => e.turn === B.turn && e.kind === 'move' && e.w === w && e.s === B[w][k].s);
 
@@ -56,15 +72,8 @@ export default function Fight({ lab, pick }) {
       onMove={() => open(w, k, 'move')}
       onSwitch={() => open(w, k, 'switch')}
       onFix={() => open(w, k, 'fix')}
-      onMega={(form, stone) =>
-        act((bd, l) => {
-          if (w === 'foe') {
-            l.foe[bd[w][k].s].i = stone;
-            (bd.seen[bd[w][k].s] ||= { mv: [], item: false }).item = true;
-          }
-          megaEvolve(bd, l, w, k, form, f);
-        })
-      }
+      onMega={(form, stone) => act((bd, l) => megaEvolve(bd, l, w, k, form, stone, f))}
+      onUndoMega={() => act((bd, l) => undoMega(bd, l, w, k))}
     />
   );
   const chosen = actor && active(B, lists[actor.w], actor.w, actor.k);
@@ -96,6 +105,9 @@ export default function Fight({ lab, pick }) {
               disabled={!lab.canUndo}
             >
               Undo
+            </button>
+            <button type="button" onClick={reset}>
+              Reset battle
             </button>
             <button
               type="button"

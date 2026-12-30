@@ -1,37 +1,22 @@
 import { useRef, useState } from 'react';
 import { P } from '../lib/season.js';
-import { fresh } from '../lib/pokemon.js';
 import { findPokemon } from '../lib/search.js';
-import { emptySlots, markEdited } from '../lib/store.js';
-import { newBoard } from '../lib/battle.js';
 import Badge from './Badge.jsx';
 
-/** Type a few letters, press Enter, repeat. Also takes a whole list separated by commas or new lines. */
-export default function QuickAdd({ foes, sample, format, edit }) {
+/**
+ * Type a few letters, press Enter, repeat. Also takes a whole list separated by commas or new lines.
+ * onAdd gets a list of ids. usual: suggest the most used Pokémon before anything is typed.
+ */
+export default function QuickAdd({ foes, onAdd, full, usual = true }) {
   const [text, setText] = useState('');
   const [note, setNote] = useState('');
   const box = useRef(null);
-  const current = sample ? emptySlots() : foes;
-  const taken = new Set(current.filter(Boolean).map((m) => P[m.p].n));
+  const taken = new Set(foes.filter(Boolean).map((m) => P[m.p].n));
   const left = 6 - taken.size;
-  const matches = findPokemon(text, (p) => taken.has(p.n)).slice(0, 8);
+  const matches = text || usual ? findPokemon(text, (p) => taken.has(p.n)).slice(0, 8) : [];
 
   const add = (ids) => {
-    edit(
-      (d) => {
-        if (d.foeSample) {
-          d.foe = emptySlots();
-          d.B = newBoard();
-          d.fslot = -1;
-        }
-        for (const p of ids) {
-          const free = d.foe.indexOf(null);
-          if (free >= 0 && !d.foe.some((m) => m && P[m.p].n === P[p].n)) d.foe[free] = fresh(p, format);
-        }
-        markEdited(d, 'foe');
-      },
-      { undo: true },
-    );
+    onAdd(ids);
     setText('');
     box.current.focus();
   };
@@ -51,12 +36,7 @@ export default function QuickAdd({ foes, sample, format, edit }) {
     if (missing.length) setNote(`Not found: ${missing.join(', ')}`);
   };
 
-  if (!left)
-    return (
-      <p style={{ marginBottom: 14 }}>
-        All six are in. Tap one to change its set, or start the battle below.
-      </p>
-    );
+  if (!left) return full ? <p style={{ marginBottom: 14 }}>{full}</p> : null;
   return (
     <div className="qa">
       <div className="row">
@@ -101,7 +81,7 @@ export default function QuickAdd({ foes, sample, format, edit }) {
             {p.name}
           </button>
         ))}
-        {!matches.length && <span>No match. Try fewer letters.</span>}
+        {!!text && !matches.length && <span>No match. Try fewer letters.</span>}
       </div>
       {note && <p role="status">{note}</p>}
     </div>
