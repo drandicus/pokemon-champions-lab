@@ -1,0 +1,6 @@
+node_modules
+dist
+/pokemon-showdown
+/damage-calc
+# Local images the app does not use
+/public/type-icons

@@ -1,0 +1,11 @@
+{"date":"2026-12-28","season":{"start":"2026-12-02T02:00:00Z","end":"2027-03-03T01:59:00Z"},
+"rows":{"Rillaboom":41.1,"Sneasler":31.5,"Basculegion":18.6,"Heatran":25,"Raichu":16.7,"Primarina":16.3,"Regidrago":17.3,"Kingambit":14.2,"Whimsicott":21.1,"Incineroar":19.1,"Farigiraf":14.9,"Garchomp":16.1,"Charizard":12.3,"Froslass":12.2,"Staraptor":9.2,"Floette-Eternal":8.1,"Regieleki":13.9,"Gholdengo":10.2,"Salamence":9.1,"Indeedee-F":13.3,"Archaludon":8.6,"Tyranitar":6.2,"Pelipper":8.8,"Golisopod":5.5,"Ninetales-Alola":7.4,"Sinistcha":8,"Metagross":5.6,"Excadrill":4.7,"Glimmora":4.1,"Gengar":4.8,"Sylveon":4.4,"Dondozo":7.2,"Milotic":5.2,"Camerupt":3.4,"Tatsugiri":6.7,"Volcarona":3.1,"Dragapult":2.9,"Latias":4.5,"Venusaur":3,"Delphox":2.7,"Grimmsnarl":4.9,"Gardevoir":3.6,"Armarouge":4,"Indeedee":1.8,"Dragonite":3.1,"Latios":3.9,"Talonflame":3.1,"Annihilape":2.7,"Basculegion-F":1.9,"Torkoal":2.8,"Regice":2,"Swampert":2.6,"Tatsugiri-Droopy":2,"Terrakion":2.7,"Blaziken":1.5,"Zangoose":3.1,"Flamigo":2.4,"Arcanine-Hisui":1.8,"Sableye":2.4,"Politoed":2,"Tsareena":1.6,"Maushold":1.6,"Aerodactyl":1.7,"Greninja":2,"Regigigas":2.2},
+"sets":{
+"Rillaboom":{"a":"Grassy Surge","i":"Assault Vest","nat":"Adamant","sp":[32,32,0,0,0,2],"mv":["Grassy Glide","Fake Out","Wood Hammer","High Horsepower"]},
+"Heatran":{"a":"Flash Fire","i":"Shuca Berry","nat":"Modest","sp":[32,0,0,32,0,2],"mv":["Earth Power","Heat Wave","Flash Cannon","Protect"]},
+"Regidrago":{"a":"Dragon's Maw","i":"Life Orb","nat":"Timid","sp":[2,0,0,32,0,32],"mv":["Dragon Energy","Earth Power","Draco Meteor","Protect"]},
+"Regieleki":{"a":"Transistor","i":"Focus Sash","nat":"Timid","sp":[2,0,0,32,0,32],"mv":["Electroweb","Volt Switch","Thunderbolt","Protect"]},
+"Dondozo":{"a":"Unaware","i":"Leftovers","nat":"Adamant","sp":[2,32,0,0,0,32],"mv":["Order Up","Wave Crash","Earthquake","Protect"]},
+"Tatsugiri":{"a":"Commander","i":"Tatsugirinite","nat":"Timid","sp":[2,0,0,32,0,32],"mv":["Muddy Water","Draco Meteor","Icy Wind","Protect"]},
+"Latias":{"a":"Levitate","i":"Latiasite","nat":"Timid","sp":[2,0,0,32,0,32],"mv":["Mist Ball","Draco Meteor","Tailwind","Protect"]},
+"Latios":{"a":"Levitate","i":"Latiosite","nat":"Timid","sp":[2,0,0,32,0,32],"mv":["Luster Purge","Draco Meteor","Tailwind","Protect"]}}}
